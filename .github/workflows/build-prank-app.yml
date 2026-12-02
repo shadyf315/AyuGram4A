@@ -2,6 +2,11 @@ name: Build Lokh.exe prank app
 
 on:
   workflow_dispatch:
+  push:
+    branches: [rewrite]
+    paths:
+      - 'PrankApp/**'
+      - '.github/workflows/build-prank-app.yml'
 
 permissions:
   contents: read
