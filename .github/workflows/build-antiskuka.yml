@@ -1,0 +1,44 @@
+name: Build AntiSkuka Android app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [rewrite]
+    paths:
+      - 'AntiBoredomApp/**'
+      - '.github/workflows/build-antiskuka.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Install Gradle
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: '8.9'
+      - name: Build APK
+        working-directory: AntiBoredomApp
+        run: gradle --no-daemon assembleDebug
+      - name: Publish direct APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: antiskuka-v1.0.0
+          name: АНТИСКУКА v1.0.0
+          body: |
+            АНТИСКУКА — офлайн-развлечения в одном приложении.
+            Скачайте APK и установите на Android.
+          files: AntiBoredomApp/app/build/outputs/apk/debug/*.apk
+          fail_on_unmatched_files: true
+          overwrite_files: true
