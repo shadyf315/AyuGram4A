@@ -151,7 +151,7 @@ android {
         debug {
             debuggable true
             jniDebuggable false
-            signingConfig signingConfigs.release
+            // Use the standard debug keystore for local and CI debug builds.
             minifyEnabled false
             shrinkResources false
             multiDexEnabled true
