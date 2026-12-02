@@ -1,0 +1,55 @@
+name: Build QuantumGram APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - rewrite
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-33" "build-tools;33.0.1" "ndk;21.4.7075529" "cmake;3.10.2"
+
+      - name: Create build-only API keys
+        run: |
+          cat > API_KEYS <<'EOF'
+          APP_ID = 6
+          APP_HASH = "eb06d4abfb49dc3eeb1aeb98ae0f581e"
+          MAPS_V2_API =
+          EOF
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build beta debug APK
+        run: ./gradlew --no-daemon --no-configuration-cache assembleBetaDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuantumGram-debug-apk
+          path: TMessagesProj/build/outputs/apk/beta/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
