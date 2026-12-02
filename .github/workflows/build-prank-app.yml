@@ -1,4 +1,4 @@
-name: Build Lokh.exe prank app
+name: Build and publish Lokh.exe
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
       - '.github/workflows/build-prank-app.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -31,9 +31,14 @@ jobs:
       - name: Build APK
         working-directory: PrankApp
         run: gradle --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v4
+      - name: Publish direct APK release
+        uses: softprops/action-gh-release@v2
         with:
-          name: Lokh-exe-debug-apk
-          path: PrankApp/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
+          tag_name: lokh-exe-v1.0.0
+          name: ЛОХ.exe v1.0.0
+          body: |
+            Первая версия ЛОХ.exe.
+            Установка: скачайте APK и откройте его на Android.
+          files: PrankApp/app/build/outputs/apk/debug/*.apk
+          fail_on_unmatched_files: true
+          overwrite_files: true
